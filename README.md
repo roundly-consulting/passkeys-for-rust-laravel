@@ -31,7 +31,12 @@ Requires Rust 1.99 and Laravel Rust 0.2.
 
 ```bash
 cargo add passkeys-for-rust-laravel
+cargo add crypto-for-rust-laravel   # only for a custom attestation format (AuthenticatorData)
 ```
+
+The crate's `sqlite`, `postgres` and `mysql` features are for its standalone builds, tests and
+docs.rs only: your app's own `laravel-rust` driver feature (`database-postgres`, `database-mysql` or
+`database-sqlite`) completes the build.
 
 Add the user-handle column to your users table with `schema::passkey_user_handle(table)`, and set
 `PASSKEYS_RP_ID` and `PASSKEYS_ORIGINS` (for example `example.com` and `https://example.com`).
