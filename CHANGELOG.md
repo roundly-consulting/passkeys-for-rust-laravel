@@ -1,7 +1,18 @@
 # Changelog
 
-All notable changes to `package-template-for-rust-laravel` are documented in this file. The format follows
+All notable changes to `passkeys-for-rust-laravel` are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
+
+### Added
+
+- Registration and sign-in ceremonies (WebAuthn §7.1 / §7.2) with the PHP twin's verdicts:
+  challenge, origin, relying party, UP/UV/BE/BS flags, ES256 / RS256 / EdDSA, user handle.
+- `none`, `packed` and `apple` attestation with the `ignore` / `self` / `basic` trust ladder,
+  shipped Apple and Google roots, host anchors, AAGUID allow-list and clock skew.
+- Single-use challenges in the cache, bound to their ceremony id.
+- Forward-only signature counters with the `flag` and `reject` policies.
+- `passkeys` table and model with its factory, `HasPasskeys` host trait, events, resource,
+  fake and a `testing` feature with a virtual authenticator.

@@ -1,0 +1,11 @@
+# Test vectors, not credentials: the WebAuthn ceremony payloads (authenticator data, signatures,
+# throwaway attestation certificates) copied byte-identical from passkeys-for-laravel's
+# tests/Fixtures/contract. Everything else in the repo is still scanned with the default rules.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Passkeys test vectors"
+paths = [
+  '''^tests/goldens/contract/[a-z0-9.-]+\.json$''',
+]

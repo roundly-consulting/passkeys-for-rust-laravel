@@ -1,62 +1,40 @@
-//! The README's usage example, run as written.
+//! The README's usage example, run as written (a virtual authenticator plays the browser).
 
-use std::sync::Arc;
+mod common;
 
 use laravel::testing::prelude::*;
-use package_template_for_rust_laravel::{
-    PackageTemplateApi, PackageTemplateFake, PackageTemplateServiceProvider, package_template,
+use package_toolkit_for_rust_laravel::reference::{ModelRef, RefKey};
+use passkeys_for_rust_laravel::testing::VirtualAuthenticator;
+use passkeys_for_rust_laravel::{
+    AuthenticationOptionsOverrides, AuthenticationResponse, RegistrationOptionsOverrides, RegistrationResponse,
+    passkeys, passkeys_for,
 };
-use package_toolkit_for_rust_laravel::locale;
 
-fn create() -> Application {
-    testing_for_rust_laravel::app::configure(env!("CARGO_MANIFEST_DIR"), PackageTemplateServiceProvider).create()
-}
-
-fn create_repeating() -> Application {
-    testing_for_rust_laravel::app::configure(env!("CARGO_MANIFEST_DIR"), PackageTemplateServiceProvider)
-        .with_envs([("PACKAGE_TEMPLATE_REPEAT", "2")])
-        .create()
-}
-
-#[laravel::test(app = create)]
+#[laravel::test(app = common::create)]
 async fn the_readme_example_works(app: Application) -> laravel::Result<()> {
     let _ = &app;
-    assert_eq!(package_template().await?.greet("Ada").await?, "Hello, Ada!");
+    let user = common::user("Ada", "ada@example.com").await?;
+    let mut browser = VirtualAuthenticator::es256(None, None)?;
 
-    locale::set("sk");
-    assert_eq!(package_template().await?.greet("Ada").await?, "Ahoj, Ada!");
+    // Registration: send the options to navigator.credentials.create(), post its answer back.
+    let options = passkeys_for(&user)
+        .await?
+        .registration_options(RegistrationOptionsOverrides::default())
+        .await?;
+    let body = browser.register(&options, true)?.to_value();
+    let response = RegistrationResponse::from_value(&body)?;
+    let passkey = passkeys_for(&user).await?.register(&response, Some("Laptop")).await?;
+    assert_eq!(passkey.name.as_deref(), Some("Laptop"));
+
+    // Sign-in with any discoverable passkey: options for navigator.credentials.get(), then verify.
+    let options = passkeys()
+        .await?
+        .authentication_options(None, AuthenticationOptionsOverrides::default())
+        .await?;
+    let body = browser.assert(&options, true, None)?.to_value();
+    let response = AuthenticationResponse::from_value(&body)?;
+    let passkey = passkeys().await?.authenticate(&response, None).await?;
+    let owner = passkey.owner(); // log this user in
+    assert_eq!(owner, ModelRef::new("user", RefKey::Int(user.id)));
     Ok(())
-}
-
-#[laravel::test(app = create_repeating)]
-async fn the_greeting_repeats_as_configured(app: Application) -> laravel::Result<()> {
-    let _ = &app;
-    assert_eq!(package_template().await?.greet("Ada").await?, "Hello, Ada! Hello, Ada!");
-    Ok(())
-}
-
-#[laravel::test(app = create)]
-async fn the_fake_records_calls(app: Application) -> laravel::Result<()> {
-    let fake = Arc::new(PackageTemplateFake::default());
-    app.swap_as(fake.clone() as Arc<dyn PackageTemplateApi>);
-    fake.assert_nothing_greeted();
-
-    assert_eq!(package_template().await?.greet("Ada").await?, "greeted Ada");
-    fake.assert_greeted("Ada");
-    assert_eq!(fake.greeted(), vec!["Ada".to_owned()]);
-    Ok(())
-}
-
-#[test]
-#[should_panic(expected = "wasn't greeted")]
-fn the_fake_fails_on_a_missing_call() {
-    PackageTemplateFake::default().assert_greeted("Ada");
-}
-
-#[test]
-#[should_panic(expected = "PACKAGE_TEMPLATE_REPEAT")]
-fn an_out_of_range_setting_stops_the_app() {
-    let _ = testing_for_rust_laravel::app::configure(env!("CARGO_MANIFEST_DIR"), PackageTemplateServiceProvider)
-        .with_envs([("PACKAGE_TEMPLATE_REPEAT", "9")])
-        .create();
 }

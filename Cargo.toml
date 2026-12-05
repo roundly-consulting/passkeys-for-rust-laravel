@@ -1,31 +1,43 @@
 [package]
-name = "package-template-for-rust-laravel"
+name = "passkeys-for-rust-laravel"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
-description = "Package Template for Laravel Rust."
+description = "Passkeys (WebAuthn) for Laravel Rust: registration and sign-in ceremonies, packed and Apple attestation with a trust ladder, single-use challenges and forward-only sign counters."
 license = "MIT"
 authors = ["Andrej Mihaliak <andrej@mihaliak.com>"]
-repository = "https://github.com/roundly-consulting/package-template-for-rust-laravel"
-homepage = "https://roundly-consulting.com/open-source/docs/package-template-for-rust-laravel"
-documentation = "https://docs.rs/package-template-for-rust-laravel"
+repository = "https://github.com/roundly-consulting/passkeys-for-rust-laravel"
+homepage = "https://roundly-consulting.com/open-source/docs/passkeys-for-rust-laravel"
+documentation = "https://docs.rs/passkeys-for-rust-laravel"
 readme = "README.md"
-keywords = ["laravel", "laravel-rust"]
-categories = ["web-programming"]
-include = ["src/**", "resources/**", "Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md"]
+keywords = ["laravel", "laravel-rust", "passkeys", "webauthn", "fido2"]
+categories = ["web-programming", "authentication"]
+include = ["src/**", "resources/**", "database/**", "build.rs", "Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md"]
 
-# A crate with models and migrations adds the driver passthrough features and docs.rs metadata
-# (see the rust-laravel-package-developer skill, "Cargo.toml"), sets FEATURES: sqlite in both
-# workflows, and uncomments the PostgreSQL leg in run-tests.yml.
+[features]
+sqlite = ["laravel-rust/database-sqlite", "package-toolkit-for-rust-laravel/sqlite"]
+postgres = ["laravel-rust/database-postgres", "package-toolkit-for-rust-laravel/postgres"]
+mysql = ["laravel-rust/database-mysql", "package-toolkit-for-rust-laravel/mysql"]
+# Test helpers for hosts: a virtual authenticator that answers real ceremonies, and a CBOR encoder.
+testing = []
+
+[package.metadata.docs.rs]
+features = ["sqlite", "testing"]
 
 [dependencies]
-laravel-rust = { version = "0.2", default-features = false }
-package-toolkit-for-rust-laravel = { version = "0.1", path = "../package-toolkit-for-rust-laravel" }
+laravel-rust = { version = "0.2", default-features = false, features = ["database"] }
+package-toolkit-for-rust-laravel = { version = "0.1", path = "../package-toolkit-for-rust-laravel", features = ["database"] }
+crypto-for-rust-laravel = { version = "0.1", path = "../crypto-for-rust-laravel" }
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["fs"] }
 
 [dev-dependencies]
-laravel-rust = { version = "0.2", default-features = false }
-testing-for-rust-laravel = { version = "0.1", path = "../testing-for-rust-laravel" }
+passkeys-for-rust-laravel = { path = ".", features = ["testing"] }
+laravel-rust = { version = "0.2", default-features = false, features = ["database-sqlite"] }
+crypto-for-rust-laravel = { version = "0.1", path = "../crypto-for-rust-laravel", features = ["testing"] }
+testing-for-rust-laravel = { version = "0.1", path = "../testing-for-rust-laravel", features = ["schema"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [lints.rust]
