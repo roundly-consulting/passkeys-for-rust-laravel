@@ -6,7 +6,7 @@ use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use package_toolkit_for_rust_laravel::reference::{ModelRef, RefKey};
 
-use crate::error::Result;
+use crate::error::{PasskeysError, Result};
 
 /// The transports an authenticator reported (`usb`, `nfc`, `ble`, `internal`, `hybrid`, …).
 pub type Transports = Json<Vec<String>>;
@@ -128,7 +128,7 @@ impl Passkey {
     ///
     /// # Errors
     ///
-    /// A database failure.
+    /// A database failure, or [`PasskeysError::CredentialNotFound`] when the row no longer exists.
     pub async fn advance_sign_count(&mut self, sign_count: i64, backup_state: bool) -> Result<bool> {
         let now = laravel::now().timestamp();
         let counter = if sign_count == 0 {
@@ -147,9 +147,13 @@ impl Passkey {
             .updated_at(Some(now))
             .await?;
         if updated != 1 {
-            if let Some(fresh) = Passkey::query().filter(Passkey::id.eq(self.id)).first().await? {
-                *self = fresh;
-            }
+            // PHP's `refresh()` throws on a missing row: a passkey deleted mid-ceremony is gone,
+            // never a counter regression that still signs in.
+            *self = Passkey::query()
+                .filter(Passkey::id.eq(self.id))
+                .first()
+                .await?
+                .ok_or(PasskeysError::CredentialNotFound)?;
             return Ok(false);
         }
         self.sign_count = sign_count;

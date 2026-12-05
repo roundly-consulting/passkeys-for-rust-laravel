@@ -279,3 +279,25 @@ async fn the_factory_builds_usable_rows(app: Application) -> laravel::Result<()>
     assert_eq!(found, 0);
     Ok(())
 }
+
+/// A passkey hard-deleted while its assertion was being verified is gone, never a counter
+/// regression that still signs in (PHP's `refresh()` throws on the missing row).
+#[laravel::test(app = common::create)]
+async fn a_passkey_deleted_mid_sign_in_is_not_found(app: Application) -> laravel::Result<()> {
+    let _ = &app;
+    let ada = user("Ada", "ada@example.com").await?;
+    let mut row = Passkey::factory()
+        .for_owner(&ModelRef::new("user", ada.id), "aGFuZGxl")
+        .create()
+        .await?;
+    laravel::db::table("passkeys")
+        .filter(laravel::db::col("id").eq(row.id))
+        .delete()
+        .await?;
+    let advanced = row.advance_sign_count(row.sign_count + 1, false).await;
+    assert!(
+        matches!(advanced, Err(PasskeysError::CredentialNotFound)),
+        "{advanced:?}"
+    );
+    Ok(())
+}
