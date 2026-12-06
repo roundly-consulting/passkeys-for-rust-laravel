@@ -14,16 +14,18 @@ use crate::data::{
 };
 use crate::error::Result;
 use crate::handle::passkeys;
+use crate::keys::HostKey;
 use crate::models::Passkey;
 use crate::support::{php, user_handle};
 
-/// A model that owns passkeys: an integer-keyed model with a user-handle column (add it with
+/// A model that owns passkeys: a model keyed by the build's [`HostKey`] (an integer, or a UUID /
+/// ULID with the `uuid-keys` / `ulid-keys` feature) with a user-handle column (add it with
 /// [`schema::passkey_user_handle`](crate::schema::passkey_user_handle)).
 ///
 /// The defaults read the handle from `PASSKEYS_USER_HANDLE_COLUMN` (minting one on first use),
 /// and the names from the model's serialized `PASSKEYS_USER_NAME_ATTRIBUTE` and
 /// `PASSKEYS_USER_DISPLAY_NAME_ATTRIBUTE` fields. Override any of them.
-pub trait HasPasskeys: Model<Key = i64> + Serialize + Send + Sync + 'static {
+pub trait HasPasskeys: Model<Key = HostKey> + Serialize + Send + Sync + 'static {
     /// The soft-delete column of the owner table, when it has one: a soft-deleted owner then
     /// can't sign in.
     const DELETED_AT: Option<&'static str> = None;
@@ -54,7 +56,7 @@ pub trait HasPasskeys: Model<Key = i64> + Serialize + Send + Sync + 'static {
     /// The handle stored for the owner `id` (`None`: no such owner, or a soft-deleted one; an
     /// empty column reads as `""`). Sign-in compares it with the passkey's, so a passkey whose
     /// owner since changed its handle stops working.
-    fn passkey_owner_handle(id: i64) -> impl Future<Output = Result<Option<String>>> + Send {
+    fn passkey_owner_handle(id: HostKey) -> impl Future<Output = Result<Option<String>>> + Send {
         user_handle::stored(Self::META.table, Self::META.key.name(), Self::DELETED_AT, id)
     }
 
@@ -106,7 +108,7 @@ pub trait PasskeyUser: Send + Sync {
     fn passkey_owner_type(&self) -> &str;
 
     /// The owner's key.
-    fn passkey_owner_key(&self) -> i64;
+    fn passkey_owner_key(&self) -> HostKey;
 
     /// The WebAuthn user handle.
     async fn passkey_user_handle(&self) -> Result<String>;
@@ -124,7 +126,7 @@ impl<T: HasPasskeys> PasskeyUser for T {
         T::META.morph
     }
 
-    fn passkey_owner_key(&self) -> i64 {
+    fn passkey_owner_key(&self) -> HostKey {
         *T::META.key.get(self)
     }
 

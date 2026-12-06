@@ -6,9 +6,10 @@ use laravel::db::{self, Values, col};
 
 use crate::config::PasskeySettings;
 use crate::error::{PasskeysError, Result};
+use crate::keys::HostKey;
 
 /// The stored handle of the row `id`, minting and storing one when the column is empty.
-pub(crate) async fn ensure(table: &str, key: &str, id: i64) -> Result<String> {
+pub(crate) async fn ensure(table: &str, key: &str, id: HostKey) -> Result<String> {
     let settings = PasskeySettings::current()?;
     let column = settings.user_handle_column.as_str();
     let row = || db::table(table).filter(col(key).eq(id));
@@ -39,7 +40,7 @@ pub(crate) async fn ensure(table: &str, key: &str, id: i64) -> Result<String> {
 }
 
 /// The stored handle of the live row `id` (`None`: no such row).
-pub(crate) async fn stored(table: &str, key: &str, deleted_at: Option<&str>, id: i64) -> Result<Option<String>> {
+pub(crate) async fn stored(table: &str, key: &str, deleted_at: Option<&str>, id: HostKey) -> Result<Option<String>> {
     let settings = PasskeySettings::current()?;
     let query = db::table(table).filter(col(key).eq(id));
     let query = match deleted_at {

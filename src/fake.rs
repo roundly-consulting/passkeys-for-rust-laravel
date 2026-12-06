@@ -20,6 +20,7 @@ use crate::data::{
 };
 use crate::error::{ClientDataProblem, PasskeysError, Result};
 use crate::events::{PasskeyAuthenticated, PasskeyRegistered};
+use crate::keys::HostKey;
 use crate::manager::PasskeysManager;
 use crate::models::Passkey;
 use crate::owners::owners;
@@ -35,7 +36,7 @@ pub struct RecordedRegistration {
     /// The owner's morph name.
     pub owner_type: String,
     /// The owner's key.
-    pub owner_key: i64,
+    pub owner_key: HostKey,
     /// The stored passkey.
     pub passkey: Passkey,
     /// The name it was given.

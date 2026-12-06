@@ -6,7 +6,13 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("passkeys", |table| {
             table.id();
+            // `PASSKEYS_KEY_TYPE`: the crate's `uuid-keys` / `ulid-keys` feature picks the columns.
+            #[cfg(not(any(feature = "ulid-keys", feature = "uuid-keys")))]
             table.morphs("authenticatable");
+            #[cfg(feature = "uuid-keys")]
+            table.uuid_morphs("authenticatable");
+            #[cfg(feature = "ulid-keys")]
+            table.ulid_morphs("authenticatable");
             // A roaming security key's credential id can reach ~1364 base64url characters (up to
             // 1023 raw bytes), past a varchar(255): it is text, and the unique index sits on its
             // fixed-length SHA-256.

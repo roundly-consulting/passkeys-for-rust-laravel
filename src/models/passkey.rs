@@ -4,9 +4,10 @@ use laravel::db::{Condition, Json};
 use laravel::model::{Faker, IntoCreate, create, factory, model, update};
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
-use package_toolkit_for_rust_laravel::reference::{ModelRef, RefKey};
+use package_toolkit_for_rust_laravel::reference::ModelRef;
 
 use crate::error::{PasskeysError, Result};
+use crate::keys::{self, HostKey};
 
 /// The transports an authenticator reported (`usb`, `nfc`, `ble`, `internal`, `hybrid`, …).
 pub type Transports = Json<Vec<String>>;
@@ -23,8 +24,8 @@ pub struct Passkey {
     pub id: i64,
     /// The owner's morph name.
     pub authenticatable_type: String,
-    /// The owner's key.
-    pub authenticatable_id: i64,
+    /// The owner's key: an integer, or a UUID / ULID with the `uuid-keys` / `ulid-keys` feature.
+    pub authenticatable_id: HostKey,
     /// The credential id, unpadded base64url.
     #[serde(skip)]
     pub credential_id: String,
@@ -90,13 +91,16 @@ impl Passkey {
     }
 
     /// Rows of exactly this owner: its morph name AND its key.
-    pub fn owned_by(owner_type: &str, owner_id: i64) -> Condition {
+    pub fn owned_by(owner_type: &str, owner_id: HostKey) -> Condition {
         Passkey::authenticatable_type.eq(owner_type.to_owned()) & Passkey::authenticatable_id.eq(owner_id)
     }
 
     /// The owner, by morph name and key.
     pub fn owner(&self) -> ModelRef {
-        ModelRef::new(self.authenticatable_type.clone(), RefKey::Int(self.authenticatable_id))
+        ModelRef::new(
+            self.authenticatable_type.clone(),
+            keys::to_ref(&self.authenticatable_id),
+        )
     }
 
     /// The reported transports (empty when none).
@@ -226,7 +230,7 @@ impl PasskeyFactory {
         let credential_id = base64url::encode(laravel::str::random(32));
         create!(Passkey {
             authenticatable_type: "user",
-            authenticatable_id: fake.number(1_i64..=100_000),
+            authenticatable_id: keys::fake(fake),
             credential_id_hash: Passkey::hash_credential_id(&credential_id),
             credential_id: credential_id,
             public_key: ES256_COSE_KEY,
@@ -272,11 +276,11 @@ impl PasskeyFactory {
         })
     }
 
-    /// Owned by `owner` (an integer-keyed model reference), registered under `user_handle`.
+    /// Owned by `owner`, registered under `user_handle`.
     ///
     /// # Panics
     ///
-    /// When the reference has a non-integer key (the owner column holds integers).
+    /// When the reference's key isn't one this build stores ([`HostKey`]).
     #[must_use]
     pub fn for_owner(self, owner: &ModelRef, user_handle: impl Into<String>) -> Self {
         let (kind, id) = owner_parts(owner);
@@ -298,11 +302,13 @@ impl PasskeyFactory {
 
 // A factory is test tooling: a string key here is a mistake in the test, not host input.
 #[allow(clippy::panic)]
-fn owner_parts(owner: &ModelRef) -> (String, i64) {
-    let Some(id) = owner.int_key() else {
+fn owner_parts(owner: &ModelRef) -> (String, HostKey) {
+    let Some(id) = keys::parse(&owner.id) else {
         panic!(
-            "the passkeys.authenticatable_id column holds integer keys; [{}] has the key [{}]",
-            owner.kind, owner.id
+            "the passkeys.authenticatable_id column holds {} keys; [{}] has the key [{}]",
+            keys::described(),
+            owner.kind,
+            owner.id
         );
     };
     (owner.kind.clone(), id)

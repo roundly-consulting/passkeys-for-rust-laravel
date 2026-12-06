@@ -128,7 +128,10 @@ pub struct PasskeysConfig {
     #[env("PASSKEYS_USER_DISPLAY_NAME_ATTRIBUTE", default = "name")]
     pub user_display_name_attribute: String,
 
-    /// The owner key type (`PASSKEYS_KEY_TYPE`): only `bigint`.
+    /// The owner key type (`PASSKEYS_KEY_TYPE`: `bigint`, `uuid` or `ulid`, trimmed, any case;
+    /// blank means `bigint`). It must be the type this build stores
+    /// ([`host_key_type`](crate::host_key_type)): `uuid` and `ulid` need the `uuid-keys` /
+    /// `ulid-keys` feature.
     #[env("PASSKEYS_KEY_TYPE", default = "bigint")]
     pub key_type: String,
 }
@@ -159,19 +162,11 @@ impl PasskeysConfig {
     ///
     /// # Errors
     ///
-    /// The first problem: a key type other than `bigint`, an unknown enum value, an
+    /// The first problem: a key type other than the one this build stores, an unknown enum value, an
     /// out-of-range number, an unsupported algorithm, a trust tier without conveyance, a bad
     /// anchor pair.
     pub fn settings_for(&self, app_url: Option<&str>, app_name: Option<&str>) -> Result<PasskeySettings> {
-        let key_type = self.key_type.trim().to_ascii_lowercase();
-        if !matches!(key_type.as_str(), "" | "bigint") {
-            return Err(ConfigError::invalid(
-                "PASSKEYS_KEY_TYPE",
-                &self.key_type,
-                "expected bigint (uuid and ulid owner keys aren't supported yet)",
-            )
-            .into());
-        }
+        crate::keys::check_config(&self.key_type)?;
 
         let algorithms = algorithms(&self.algorithms)?;
         if let Some(unsupported) = algorithms.iter().find(|alg| !SUPPORTED_ALGORITHMS.contains(alg)) {
@@ -537,7 +532,7 @@ mod tests {
             user_handle_bytes: 32,
             user_name_attribute: String::new(),
             user_display_name_attribute: String::new(),
-            key_type: String::new(),
+            key_type: crate::keys::host_key_type().to_owned(),
         };
         let Ok(settings) = config.settings_for(None, None) else {
             panic!("valid settings");

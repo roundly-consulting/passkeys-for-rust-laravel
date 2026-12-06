@@ -1,5 +1,8 @@
 //! The JSON the browser and the challenge store see, against the PHP twin's fixtures.
 
+// Integer-keyed owners: the `uuid-keys` / `ulid-keys` builds run tests/string_keys.rs.
+#![cfg(not(any(feature = "uuid-keys", feature = "ulid-keys")))]
+
 mod common;
 
 use laravel::db::Json;

@@ -14,11 +14,12 @@ use std::sync::Arc;
 use crypto_for_rust_laravel::hash::constant_time_equals;
 
 use crate::error::Result;
+use crate::keys::HostKey;
 use crate::models::Passkey;
 use crate::traits::HasPasskeys;
 
 type HandleFuture = Pin<Box<dyn Future<Output = Result<Option<String>>> + Send>>;
-type Handle = Arc<dyn Fn(i64) -> HandleFuture + Send + Sync>;
+type Handle = Arc<dyn Fn(HostKey) -> HandleFuture + Send + Sync>;
 
 /// The registered owner types.
 #[derive(Clone, Default)]

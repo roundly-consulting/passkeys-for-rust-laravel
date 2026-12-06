@@ -20,6 +20,10 @@ include = ["src/**", "resources/**", "database/**", "build.rs", "Cargo.toml", "R
 sqlite = ["laravel-rust/database-sqlite", "package-toolkit-for-rust-laravel/sqlite"]
 postgres = ["laravel-rust/database-postgres", "package-toolkit-for-rust-laravel/postgres"]
 mysql = ["laravel-rust/database-mysql", "package-toolkit-for-rust-laravel/mysql"]
+## Owner models keyed by UUID (`PASSKEYS_KEY_TYPE=uuid`) instead of an integer.
+uuid-keys = []
+## Owner models keyed by ULID (`PASSKEYS_KEY_TYPE=ulid`) instead of an integer.
+ulid-keys = []
 # Test helpers for hosts: a virtual authenticator that answers real ceremonies, and a CBOR encoder.
 testing = []
 

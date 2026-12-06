@@ -17,6 +17,9 @@ All notable changes to `passkeys-for-rust-laravel` are documented in this file. 
 
 ### Added
 
+- UUID and ULID owner keys (`PASSKEYS_KEY_TYPE=uuid|ulid`, as in PHP) with the `uuid-keys` /
+  `ulid-keys` feature; `HostKey` and `host_key_type()` name the build's type, and a mismatched
+  `PASSKEYS_KEY_TYPE` stops the boot. CI runs the string-key builds on SQLite and PostgreSQL.
 - `ModelRef`, `RefKey` and `async_trait` re-exported at the crate root.
 - Registration and sign-in ceremonies (WebAuthn §7.1 / §7.2) with the PHP twin's verdicts:
   challenge, origin, relying party, UP/UV/BE/BS flags, ES256 / RS256 / EdDSA, user handle.

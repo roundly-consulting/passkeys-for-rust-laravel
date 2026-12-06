@@ -1,6 +1,9 @@
 //! The PHP twin's contract fixtures: the schema, the options and resource JSON, and every recorded
 //! registration and sign-in verdict (accepted and tampered), replayed through the real actions.
 
+// Integer-keyed owners: the `uuid-keys` / `ulid-keys` builds run tests/string_keys.rs.
+#![cfg(not(any(feature = "uuid-keys", feature = "ulid-keys")))]
+
 mod common;
 
 use std::collections::BTreeMap;

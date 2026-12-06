@@ -1,5 +1,6 @@
 use laravel::model::Model;
 
+use crate::keys::HostKey;
 use crate::models::Passkey;
 use crate::traits::PasskeyUser;
 
@@ -9,7 +10,7 @@ pub struct AuthenticationExpectation {
     /// The owner's morph name.
     pub owner_type: String,
     /// The owner's key (`None`: any owner of the type).
-    pub owner_key: Option<i64>,
+    pub owner_key: Option<HostKey>,
 }
 
 impl AuthenticationExpectation {
@@ -22,7 +23,7 @@ impl AuthenticationExpectation {
     }
 
     /// Exactly `owner`.
-    pub fn owner<M: Model<Key = i64>>(owner: &M) -> Self {
+    pub fn owner<M: Model<Key = HostKey>>(owner: &M) -> Self {
         Self {
             owner_type: M::META.morph.to_owned(),
             owner_key: Some(*M::META.key.get(owner)),

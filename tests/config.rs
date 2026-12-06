@@ -1,5 +1,8 @@
 //! The settings: env names, defaults, fallbacks and the checks that stop a bad boot.
 
+// Integer-keyed owners: the `uuid-keys` / `ulid-keys` builds run tests/string_keys.rs.
+#![cfg(not(any(feature = "uuid-keys", feature = "ulid-keys")))]
+
 mod common;
 
 use laravel::testing::prelude::*;
@@ -145,13 +148,30 @@ async fn bad_settings_are_refused_with_the_php_message(app: Application) -> lara
         })
         .contains("3600")
     );
+    // The default build stores integer owner keys: uuid and ulid need their features.
+    for key_type in ["uuid", " ULID "] {
+        let message = refused(&PasskeysConfig {
+            key_type: key_type.to_owned(),
+            ..base()
+        });
+        assert!(message.contains("PASSKEYS_KEY_TYPE"), "{message}");
+        assert!(message.contains("expected bigint"), "{message}");
+        assert!(message.contains("`uuid-keys` or `ulid-keys` feature"), "{message}");
+    }
     assert!(
         refused(&PasskeysConfig {
-            key_type: "uuid".to_owned(),
+            key_type: "string".to_owned(),
             ..base()
         })
-        .contains("PASSKEYS_KEY_TYPE")
+        .contains("expected one of bigint, uuid, ulid")
     );
+    for key_type in ["", " BigInt "] {
+        let accepted = settings(&PasskeysConfig {
+            key_type: key_type.to_owned(),
+            ..base()
+        });
+        assert!(accepted.is_ok(), "{key_type:?}: {accepted:?}");
+    }
     assert!(
         refused(&PasskeysConfig {
             user_verification: "sometimes".to_owned(),

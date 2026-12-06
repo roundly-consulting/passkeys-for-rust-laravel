@@ -28,6 +28,7 @@ mod error;
 mod events;
 mod fake;
 mod handle;
+mod keys;
 mod manager;
 mod models;
 mod owners;
@@ -57,6 +58,7 @@ pub use error::{
 pub use events::{PasskeyAuthenticated, PasskeyRegistered, PasskeyRenamed, PasskeyRevoked, PasskeySignCountRegressed};
 pub use fake::{PasskeysFake, RecordedAuthentication, RecordedRegistration};
 pub use handle::{UserPasskeys, passkeys, passkeys_for};
+pub use keys::{HostKey, host_key_type};
 pub use manager::PasskeysManager;
 pub use models::{Passkey, PasskeyFactory, Transports};
 pub use owners::PasskeyOwners;
