@@ -108,7 +108,8 @@ impl PasskeysApi for PasskeysManager {
     }
 
     async fn attestation_formats(&self) -> Result<Vec<String>> {
-        let formats: Arc<AttestationFormats> = Arc::from(laravel::resolve::<AttestationFormats>().await?);
+        let formats: Arc<AttestationFormats> =
+            Arc::from(package_toolkit_for_rust_laravel::app::resolve::<AttestationFormats>().await?);
         Ok(formats.formats())
     }
 }

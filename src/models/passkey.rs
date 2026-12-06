@@ -299,11 +299,11 @@ impl PasskeyFactory {
 // A factory is test tooling: a string key here is a mistake in the test, not host input.
 #[allow(clippy::panic)]
 fn owner_parts(owner: &ModelRef) -> (String, i64) {
-    match owner.id {
-        RefKey::Int(id) => (owner.kind.clone(), id),
-        RefKey::String(ref id) => panic!(
-            "the passkeys.authenticatable_id column holds integer keys; [{}] has the key [{id}]",
-            owner.kind
-        ),
-    }
+    let Some(id) = owner.int_key() else {
+        panic!(
+            "the passkeys.authenticatable_id column holds integer keys; [{}] has the key [{}]",
+            owner.kind, owner.id
+        );
+    };
+    (owner.kind.clone(), id)
 }

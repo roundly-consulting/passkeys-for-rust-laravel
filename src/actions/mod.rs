@@ -24,7 +24,9 @@ use crate::models::Passkey;
 
 /// The challenge store bound in the container.
 pub(crate) async fn challenge_store() -> Result<Arc<dyn ChallengeStore>> {
-    Ok(Arc::from(laravel::resolve::<dyn ChallengeStore>().await?))
+    Ok(Arc::from(
+        package_toolkit_for_rust_laravel::app::resolve::<dyn ChallengeStore>().await?,
+    ))
 }
 
 /// A ceremony id: 40 random letters and digits (PHP `Str::random(40)`).

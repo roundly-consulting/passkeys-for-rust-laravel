@@ -8,12 +8,16 @@ All notable changes to `passkeys-for-rust-laravel` are documented in this file. 
 
 ### Fixed
 
+- `passkeys()`, the container lookups, `PasskeySettings::current()` and `PasskeysConfig::settings()`
+  return an error outside an application instead of panicking; `PasskeysConfig::current()` gives the
+  defaults there.
 - A passkey hard-deleted while its assertion was verified fails with `CredentialNotFound` instead of signing in
   as a counter regression.
 - The shipped roots' README describes the Rust crate, and `tests/roots.rs` pins every root's fingerprint.
 
 ### Added
 
+- `ModelRef`, `RefKey` and `async_trait` re-exported at the crate root.
 - Registration and sign-in ceremonies (WebAuthn §7.1 / §7.2) with the PHP twin's verdicts:
   challenge, origin, relying party, UP/UV/BE/BS flags, ES256 / RS256 / EdDSA, user handle.
 - `none`, `packed` and `apple` attestation with the `ignore` / `self` / `basic` trust ladder,

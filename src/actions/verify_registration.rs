@@ -55,7 +55,7 @@ impl VerifyRegistration {
     ///
     /// Invalid settings, or no challenge store or format registry bound.
     pub async fn from_container() -> Result<Self> {
-        let formats = Arc::from(laravel::resolve::<AttestationFormats>().await?);
+        let formats = Arc::from(package_toolkit_for_rust_laravel::app::resolve::<AttestationFormats>().await?);
         Ok(Self::new(
             PasskeySettings::current()?,
             challenge_store().await?,

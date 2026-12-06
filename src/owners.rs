@@ -64,5 +64,7 @@ impl PasskeyOwners {
 
 /// The registry of the running application.
 pub(crate) async fn owners() -> Result<Arc<PasskeyOwners>> {
-    Ok(Arc::from(laravel::resolve::<PasskeyOwners>().await?))
+    Ok(Arc::from(
+        package_toolkit_for_rust_laravel::app::resolve::<PasskeyOwners>().await?,
+    ))
 }

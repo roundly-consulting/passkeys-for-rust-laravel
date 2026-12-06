@@ -134,8 +134,11 @@ pub struct PasskeysConfig {
 }
 
 impl PasskeysConfig {
-    /// The settings of the running application.
+    /// The settings of the running application; the defaults outside one.
     pub fn current() -> Self {
+        if laravel::context::Context::current().is_none() {
+            return Self::from_env(&laravel::config::Env::default());
+        }
         laravel::config().section::<Self>().clone()
     }
 
@@ -143,8 +146,11 @@ impl PasskeysConfig {
     ///
     /// # Errors
     ///
-    /// The first problem, with the PHP twin's message where it has one.
+    /// [`NoApplication`](package_toolkit_for_rust_laravel::app::NoApplication) outside an
+    /// application (use [`settings_for`](Self::settings_for) there), else the first problem, with
+    /// the PHP twin's message where it has one.
     pub fn settings(&self) -> Result<PasskeySettings> {
+        package_toolkit_for_rust_laravel::app::ensure_running("PasskeysConfig::settings()")?;
         let app = &laravel::config().app;
         self.settings_for(Some(&app.url), Some(&app.name))
     }
@@ -316,8 +322,10 @@ impl PasskeySettings {
     ///
     /// # Errors
     ///
-    /// As [`PasskeysConfig::settings`].
+    /// [`NoApplication`](package_toolkit_for_rust_laravel::app::NoApplication) outside an
+    /// application, else as [`PasskeysConfig::settings`].
     pub fn current() -> Result<Self> {
+        package_toolkit_for_rust_laravel::app::ensure_running("PasskeySettings::current()")?;
         PasskeysConfig::current().settings()
     }
 
