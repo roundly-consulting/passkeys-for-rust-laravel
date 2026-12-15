@@ -8,6 +8,7 @@ All notable changes to `passkeys-for-rust-laravel` are documented in this file. 
 
 ### Fixed
 
+- The README says UUID/ULID owners set `PASSKEYS_KEY_TYPE` as well as the `uuid-keys` / `ulid-keys` feature.
 - In an application that doesn't register `PasskeysServiceProvider`, `PasskeySettings::current()` and the
   actions' `from_container()` return `InvalidConfiguration` instead of panicking.
 - An owner model on a non-default connection (`#[model(connection = …)]`) reads and writes its user

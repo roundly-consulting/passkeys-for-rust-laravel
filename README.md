@@ -36,8 +36,9 @@ cargo add crypto-for-rust-laravel   # only for a custom attestation format (Auth
 
 The crate's `sqlite`, `postgres` and `mysql` features are for its standalone builds, tests and
 docs.rs only: your app's own `laravel-rust` driver feature (`database-postgres`, `database-mysql` or
-`database-sqlite`) completes the build. Owners keyed by UUID or ULID (`PASSKEYS_KEY_TYPE`) enable
-one feature in `Cargo.toml`:
+`database-sqlite`) completes the build. Owners keyed by UUID or ULID enable one feature in
+`Cargo.toml` and set the same type in `PASSKEYS_KEY_TYPE` (`uuid` or `ulid`); the boot stops when
+the two differ:
 
 ```toml
 passkeys-for-rust-laravel = { version = "0.1", features = ["uuid-keys"] } # or "ulid-keys"
