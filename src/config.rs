@@ -145,9 +145,7 @@ impl PasskeysConfig {
 
     /// The running application's section (`None`: no application, or no passkeys provider).
     fn registered() -> Option<Self> {
-        if laravel::context::Context::current().is_none() {
-            return None;
-        }
+        laravel::context::Context::current()?;
         laravel::config().get::<Self>().cloned()
     }
 

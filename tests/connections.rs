@@ -20,11 +20,17 @@ use passkeys_for_rust_laravel::{
 /// A user stored on a second connection.
 #[model(table = "users", morph = "remote_user", connection = "secondary")]
 pub struct RemoteUser {
+    /// The key.
     pub id: i64,
+    /// The name.
     pub name: Option<String>,
+    /// The email.
     pub email: Option<String>,
+    /// The WebAuthn user handle.
     pub passkey_user_handle: Option<String>,
+    /// Created.
     pub created_at: Option<Timestamp>,
+    /// Updated.
     pub updated_at: Option<Timestamp>,
 }
 
