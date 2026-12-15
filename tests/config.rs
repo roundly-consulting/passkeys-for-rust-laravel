@@ -293,3 +293,28 @@ async fn the_env_names_reach_the_settings(app: Application) -> laravel::Result<(
     assert_eq!(PasskeysConfig::current().timeout_ms, 120_000);
     Ok(())
 }
+
+/// An application without the passkeys provider.
+fn without_provider() -> Application {
+    Application::configure().create()
+}
+
+#[laravel::test(app = without_provider)]
+async fn an_app_without_the_provider_gets_an_error_not_a_panic(app: Application) -> laravel::Result<()> {
+    let _ = &app;
+    let settings = PasskeySettings::current();
+    assert!(
+        matches!(
+            settings,
+            Err(PasskeysError::InvalidConfiguration(ConfigurationProblem::Setting(_)))
+        ),
+        "{settings:?}"
+    );
+    assert!(
+        passkeys_for_rust_laravel::actions::VerifyAuthentication::from_container()
+            .await
+            .is_err()
+    );
+    assert_eq!(PasskeysConfig::current().user_handle_column, "passkey_user_handle");
+    Ok(())
+}

@@ -8,6 +8,8 @@ All notable changes to `passkeys-for-rust-laravel` are documented in this file. 
 
 ### Fixed
 
+- In an application that doesn't register `PasskeysServiceProvider`, `PasskeySettings::current()` and the
+  actions' `from_container()` return `InvalidConfiguration` instead of panicking.
 - An owner model on a non-default connection (`#[model(connection = …)]`) reads and writes its user
   handle on that connection, so registration and sign-in work for it.
 - `passkeys()`, the container lookups, `PasskeySettings::current()` and `PasskeysConfig::settings()`

@@ -137,12 +137,18 @@ pub struct PasskeysConfig {
 }
 
 impl PasskeysConfig {
-    /// The settings of the running application; the defaults outside one.
+    /// The settings of the running application; the defaults outside one, or in one that doesn't
+    /// register [`PasskeysServiceProvider`](crate::PasskeysServiceProvider).
     pub fn current() -> Self {
+        Self::registered().unwrap_or_else(|| Self::from_env(&laravel::config::Env::default()))
+    }
+
+    /// The running application's section (`None`: no application, or no passkeys provider).
+    fn registered() -> Option<Self> {
         if laravel::context::Context::current().is_none() {
-            return Self::from_env(&laravel::config::Env::default());
+            return None;
         }
-        laravel::config().section::<Self>().clone()
+        laravel::config().get::<Self>().cloned()
     }
 
     /// The checked settings, falling back to the application's `APP_URL` host and `APP_NAME`.
@@ -318,10 +324,19 @@ impl PasskeySettings {
     /// # Errors
     ///
     /// [`NoApplication`](package_toolkit_for_rust_laravel::app::NoApplication) outside an
-    /// application, else as [`PasskeysConfig::settings`].
+    /// application, [`InvalidConfiguration`](PasskeysError::InvalidConfiguration) in one that
+    /// doesn't register [`PasskeysServiceProvider`](crate::PasskeysServiceProvider), else as
+    /// [`PasskeysConfig::settings`].
     pub fn current() -> Result<Self> {
         package_toolkit_for_rust_laravel::app::ensure_running("PasskeySettings::current()")?;
-        PasskeysConfig::current().settings()
+        let Some(config) = PasskeysConfig::registered() else {
+            return Err(PasskeysError::InvalidConfiguration(ConfigurationProblem::Setting(
+                ConfigError::conflict(
+                    "The passkeys settings aren't set: register `PasskeysServiceProvider` with the application.",
+                ),
+            )));
+        };
+        config.settings()
     }
 
     /// The challenge lifetime for a ceremony timeout: never shorter than the timeout itself.
