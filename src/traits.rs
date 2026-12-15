@@ -35,7 +35,7 @@ pub trait HasPasskeys: Model<Key = HostKey> + Serialize + Send + Sync + 'static 
     /// agree on one handle.
     fn passkey_user_handle(&self) -> impl Future<Output = Result<String>> + Send {
         let id = *Self::META.key.get(self);
-        async move { user_handle::ensure(Self::META.table, Self::META.key.name(), id).await }
+        async move { user_handle::ensure(Self::META.table, Self::META.connection, Self::META.key.name(), id).await }
     }
 
     /// The account name an authenticator shows (`PASSKEYS_USER_NAME_ATTRIBUTE`, else the key).
@@ -57,7 +57,13 @@ pub trait HasPasskeys: Model<Key = HostKey> + Serialize + Send + Sync + 'static 
     /// empty column reads as `""`). Sign-in compares it with the passkey's, so a passkey whose
     /// owner since changed its handle stops working.
     fn passkey_owner_handle(id: HostKey) -> impl Future<Output = Result<Option<String>>> + Send {
-        user_handle::stored(Self::META.table, Self::META.key.name(), Self::DELETED_AT, id)
+        user_handle::stored(
+            Self::META.table,
+            Self::META.connection,
+            Self::META.key.name(),
+            Self::DELETED_AT,
+            id,
+        )
     }
 
     /// The owner's live passkeys, newest first.
