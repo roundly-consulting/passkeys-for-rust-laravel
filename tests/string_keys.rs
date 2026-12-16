@@ -14,8 +14,8 @@ use laravel::time::Timestamp;
 use passkeys_for_rust_laravel::testing::VirtualAuthenticator;
 use passkeys_for_rust_laravel::{
     AuthenticationExpectation, AuthenticationOptionsOverrides, HasPasskeys, HostKey, ModelRef, Passkey, PasskeyUser,
-    PasskeysApi, PasskeysError, PasskeysFake, PasskeysServiceProvider, RegistrationOptionsOverrides, host_key_type,
-    passkeys, passkeys_for,
+    PasskeysApi, PasskeysError, PasskeysFake, PasskeysServiceProvider, RegistrationOptionsOverrides, SoftDeletable,
+    host_key_type, passkeys, passkeys_for,
 };
 
 laravel::db::migrations!(fn string_migrations = "tests/string_migrations");
@@ -32,7 +32,9 @@ pub struct Member {
     pub deleted_at: Option<Timestamp>,
 }
 
-impl HasPasskeys for Member {
+impl HasPasskeys for Member {}
+
+impl SoftDeletable for Member {
     const DELETED_AT: Option<&'static str> = Some("deleted_at");
 }
 

@@ -13,6 +13,10 @@ All notable changes to `passkeys-for-rust-laravel` are documented in this file. 
   stored lower case, as PHP's `HasUlids` writes it, so passkeys the PHP twin wrote match on
   PostgreSQL and SQLite. Owner models keyed by ULID declare `id: HostKey`; an upper-case spelling
   is still read as the same key.
+- `HasPasskeys` builds on the toolkit's shared `SoftDeletable` (re-exported at the crate root)
+  instead of its own `DELETED_AT` constant: move `const DELETED_AT` from `impl HasPasskeys` to
+  `impl SoftDeletable for <Model>` (an empty `impl` for a model without soft deletes). A trashed
+  owner still can't sign in.
 
 ### Fixed
 

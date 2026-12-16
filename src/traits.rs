@@ -6,6 +6,7 @@ use std::future::Future;
 
 use laravel::model::Model;
 use package_toolkit_for_rust_laravel::async_trait;
+use package_toolkit_for_rust_laravel::database::SoftDeletable;
 use serde::Serialize;
 
 use crate::config::PasskeySettings;
@@ -25,11 +26,11 @@ use crate::support::{php, user_handle};
 /// The defaults read the handle from `PASSKEYS_USER_HANDLE_COLUMN` (minting one on first use),
 /// and the names from the model's serialized `PASSKEYS_USER_NAME_ATTRIBUTE` and
 /// `PASSKEYS_USER_DISPLAY_NAME_ATTRIBUTE` fields. Override any of them.
-pub trait HasPasskeys: Model<Key = HostKey> + Serialize + Send + Sync + 'static {
-    /// The soft-delete column of the owner table, when it has one: a soft-deleted owner then
-    /// can't sign in.
-    const DELETED_AT: Option<&'static str> = None;
-
+///
+/// It is also [`SoftDeletable`](crate::SoftDeletable) (re-exported from the toolkit): when its
+/// `DELETED_AT` names a column, a trashed owner can't sign in, as PHP's `SoftDeletes` scope hides
+/// it.
+pub trait HasPasskeys: Model<Key = HostKey> + SoftDeletable + Serialize + Send + Sync + 'static {
     /// The WebAuthn user handle: the stored one, or a new random one (`PASSKEYS_USER_HANDLE_BYTES`,
     /// base64url) written only when the column is still empty, so two concurrent first calls
     /// agree on one handle.
@@ -61,7 +62,7 @@ pub trait HasPasskeys: Model<Key = HostKey> + Serialize + Send + Sync + 'static 
             Self::META.table,
             Self::META.connection,
             Self::META.key.name(),
-            Self::DELETED_AT,
+            <Self as SoftDeletable>::DELETED_AT,
             id,
         )
     }

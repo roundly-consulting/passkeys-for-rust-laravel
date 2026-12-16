@@ -68,6 +68,8 @@ pub use traits::{HasPasskeys, PasskeyUser};
 
 /// For your own [`ChallengeStore`].
 pub use package_toolkit_for_rust_laravel::async_trait;
+/// The host-model soft-delete hook every [`HasPasskeys`] owner implements.
+pub use package_toolkit_for_rust_laravel::database::SoftDeletable;
 pub use package_toolkit_for_rust_laravel::reference::{ModelRef, RefKey};
 
 /// The translation namespace: `passkeys::errors.signature_invalid`.

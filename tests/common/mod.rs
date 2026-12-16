@@ -7,7 +7,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::model::{create, model};
 use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
-use passkeys_for_rust_laravel::{HasPasskeys, PasskeysServiceProvider};
+use passkeys_for_rust_laravel::{HasPasskeys, PasskeysServiceProvider, SoftDeletable};
 
 laravel::db::migrations!(pub fn fixture_migrations = "tests/migrations");
 
@@ -24,6 +24,7 @@ pub struct User {
 }
 
 impl HasPasskeys for User {}
+impl SoftDeletable for User {}
 
 #[model(table = "clients", morph = "client")]
 pub struct Client {
@@ -36,6 +37,7 @@ pub struct Client {
 }
 
 impl HasPasskeys for Client {}
+impl SoftDeletable for Client {}
 
 #[model(table = "members", morph = "member")]
 pub struct Member {
@@ -48,7 +50,9 @@ pub struct Member {
     pub deleted_at: Option<Timestamp>,
 }
 
-impl HasPasskeys for Member {
+impl HasPasskeys for Member {}
+
+impl SoftDeletable for Member {
     const DELETED_AT: Option<&'static str> = Some("deleted_at");
 }
 

@@ -54,10 +54,11 @@ Mark the model, register the provider, then run the two ceremonies:
 ```rust
 use passkeys_for_rust_laravel::{
     AuthenticationOptionsOverrides, AuthenticationResponse, HasPasskeys, PasskeysServiceProvider,
-    RegistrationOptionsOverrides, RegistrationResponse, passkeys, passkeys_for,
+    RegistrationOptionsOverrides, RegistrationResponse, SoftDeletable, passkeys, passkeys_for,
 };
 
 impl HasPasskeys for User {}
+impl SoftDeletable for User {} // or `const DELETED_AT: Option<&'static str> = Some("deleted_at");`
 
 Application::configure().with_providers(|providers| {
     providers.add(PasskeysServiceProvider::new().owner::<User>());

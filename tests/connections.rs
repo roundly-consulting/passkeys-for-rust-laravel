@@ -13,8 +13,8 @@ use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
 use passkeys_for_rust_laravel::testing::VirtualAuthenticator;
 use passkeys_for_rust_laravel::{
-    AuthenticationOptionsOverrides, HasPasskeys, PasskeysServiceProvider, RegistrationOptionsOverrides, passkeys,
-    passkeys_for,
+    AuthenticationOptionsOverrides, HasPasskeys, PasskeysServiceProvider, RegistrationOptionsOverrides, SoftDeletable,
+    passkeys, passkeys_for,
 };
 
 /// A user stored on a second connection.
@@ -35,6 +35,7 @@ pub struct RemoteUser {
 }
 
 impl HasPasskeys for RemoteUser {}
+impl SoftDeletable for RemoteUser {}
 
 fn create() -> Application {
     common::configure_using(PasskeysServiceProvider::new().owner::<RemoteUser>(), &[]).create()
