@@ -9,6 +9,10 @@ All notable changes to `passkeys-for-rust-laravel` are documented in this file. 
 ### Changed
 
 - Builds on Laravel Rust 0.3 (`laravel-rust = "0.3"`); migrations take 0.3's `Transaction`.
+- With `ulid-keys`, `HostKey` is the toolkit's `LowerUlid`: `authenticatable_id` is bound and
+  stored lower case, as PHP's `HasUlids` writes it, so passkeys the PHP twin wrote match on
+  PostgreSQL and SQLite. Owner models keyed by ULID declare `id: HostKey`; an upper-case spelling
+  is still read as the same key.
 
 ### Fixed
 

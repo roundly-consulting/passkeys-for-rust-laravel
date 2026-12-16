@@ -43,7 +43,7 @@ fn new_key() -> HostKey {
     }
     #[cfg(feature = "ulid-keys")]
     {
-        laravel::str::ulid()
+        HostKey::generate()
     }
 }
 
@@ -170,11 +170,11 @@ async fn the_factory_and_the_fake_take_string_keys(app: Application) -> laravel:
         passkeys_for_rust_laravel::RefKey::String(_)
     ));
 
-    // ULIDs read in PHP's lower case too; mixed case and integers are not keys of this build.
+    // ULIDs read in upper case too; mixed case and integers are not keys of this build.
     let canonical = ada.id.to_string();
     if host_key_type() == "ulid" {
         let lower = Passkey::factory()
-            .for_owner(&ModelRef::new("member", canonical.to_lowercase()), "aGFuZGxl")
+            .for_owner(&ModelRef::new("member", canonical.to_uppercase()), "aGFuZGxl")
             .create()
             .await?;
         assert_eq!(lower.authenticatable_id, ada.id);
@@ -214,4 +214,27 @@ async fn a_key_type_other_than_the_build_stores_stops_the_boot() {
         .boot()
         .await;
     assert!(upper.is_ok(), "the build's key type in any case boots");
+}
+
+/// Q28: a ULID owner key is bound and stored lower case, as PHP's `HasUlids` writes it, so a
+/// passkey row PHP wrote matches however the caller spells the key.
+#[cfg(feature = "ulid-keys")]
+#[laravel::test(app = keyed)]
+async fn ulid_owner_keys_are_stored_and_matched_lower_case(app: Application) -> laravel::Result<()> {
+    let _ = &app;
+    let ada = member("ada").await?;
+    let (_, passkey) = enrol(&ada).await?;
+    let stored: Vec<String> = laravel::db::table("passkeys")
+        .select(["authenticatable_id"])
+        .pluck("authenticatable_id")
+        .await?;
+    assert_eq!(stored, vec![ada.id.to_string().to_lowercase()]);
+    let upper = Passkey::factory()
+        .for_owner(&ModelRef::new("member", ada.id.to_string().to_uppercase()), "aGFuZGxl")
+        .create()
+        .await?;
+    assert_eq!(upper.authenticatable_id, ada.id);
+    assert_eq!(ada.passkey_count().await?, 2);
+    assert!(passkeys_for(&ada).await?.find(passkey.id).await?.is_some());
+    Ok(())
 }
