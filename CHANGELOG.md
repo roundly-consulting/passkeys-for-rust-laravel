@@ -6,6 +6,10 @@ All notable changes to `passkeys-for-rust-laravel` are documented in this file. 
 
 ## Unreleased
 
+### Changed
+
+- Builds on Laravel Rust 0.3 (`laravel-rust = "0.3"`); migrations take 0.3's `Transaction`.
+
 ### Fixed
 
 - The README says UUID/ULID owners set `PASSKEYS_KEY_TYPE` as well as the `uuid-keys` / `ulid-keys` feature.

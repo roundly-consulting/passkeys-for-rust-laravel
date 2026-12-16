@@ -27,7 +27,7 @@ bound to their ceremony, and signature counters that only move forward. The Rust
 
 ## Installation
 
-Requires Rust 1.99 and Laravel Rust 0.2.
+Requires Rust 1.99 and Laravel Rust 0.3.
 
 ```bash
 cargo add passkeys-for-rust-laravel

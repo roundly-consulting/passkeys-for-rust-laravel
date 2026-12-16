@@ -1,9 +1,9 @@
 //! The attestation type a registration was accepted at (`none`, `self`, `basic`, `attca`,
 //! `anonca`). Purely additive: rows registered before it stay null.
 
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .alter("passkeys", |table| {
             table
