@@ -4,6 +4,16 @@ All notable changes to `passkeys-for-rust-laravel` are documented in this file. 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- Builds on Laravel Rust 0.4 (`laravel-rust = "0.4"`) and the 0.2 releases of `package-toolkit-for-rust-laravel`,
+  `crypto-for-rust-laravel` and `testing-for-rust-laravel`.
+- **Breaking:** with `ulid-keys`, `HostKey` is the framework's `laravel::str::Ulid` (the toolkit's `LowerUlid` is
+  gone). It still binds and stores lower case, as PHP's `HasUlids` writes it; mixed-case owner keys are still
+  refused.
+
 ## 0.1.0 - 2026-12-16
 
 ### Changed

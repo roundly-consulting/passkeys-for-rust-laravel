@@ -45,7 +45,7 @@ fn new_key() -> HostKey {
     }
     #[cfg(feature = "ulid-keys")]
     {
-        HostKey::generate()
+        laravel::str::ulid()
     }
 }
 

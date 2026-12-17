@@ -27,7 +27,7 @@ bound to their ceremony, and signature counters that only move forward. The Rust
 
 ## Installation
 
-Requires Rust 1.99 and Laravel Rust 0.3.
+Requires Rust 1.99 and Laravel Rust 0.4.
 
 ```bash
 cargo add passkeys-for-rust-laravel
@@ -41,7 +41,7 @@ docs.rs only: your app's own `laravel-rust` driver feature (`database-postgres`,
 the two differ:
 
 ```toml
-passkeys-for-rust-laravel = { version = "0.1", features = ["uuid-keys"] } # or "ulid-keys"
+passkeys-for-rust-laravel = { version = "0.2", features = ["uuid-keys"] } # or "ulid-keys"
 ```
 
 Add the user-handle column to your users table with `schema::passkey_user_handle(table)`, and set

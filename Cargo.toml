@@ -1,6 +1,6 @@
 [package]
 name = "passkeys-for-rust-laravel"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.99"
 description = "Passkeys (WebAuthn) for Laravel Rust: registration and sign-in ceremonies, packed and Apple attestation with a trust ladder, single-use challenges and forward-only sign counters."
@@ -31,9 +31,9 @@ testing = []
 features = ["sqlite", "testing"]
 
 [dependencies]
-laravel-rust = { version = "0.3", default-features = false, features = ["database"] }
-package-toolkit-for-rust-laravel = { version = "0.1", features = ["database"] }
-crypto-for-rust-laravel = { version = "0.1" }
+laravel-rust = { version = "0.4", default-features = false, features = ["database"] }
+package-toolkit-for-rust-laravel = { version = "0.2", features = ["database"] }
+crypto-for-rust-laravel = { version = "0.2" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
@@ -41,9 +41,9 @@ tokio = { version = "1", features = ["fs"] }
 
 [dev-dependencies]
 passkeys-for-rust-laravel = { path = ".", features = ["testing"] }
-laravel-rust = { version = "0.3", default-features = false, features = ["database-sqlite"] }
-crypto-for-rust-laravel = { version = "0.1", features = ["testing"] }
-testing-for-rust-laravel = { version = "0.1", features = ["schema"] }
+laravel-rust = { version = "0.4", default-features = false, features = ["database-sqlite"] }
+crypto-for-rust-laravel = { version = "0.2", features = ["testing"] }
+testing-for-rust-laravel = { version = "0.2", features = ["schema"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [lints.rust]
