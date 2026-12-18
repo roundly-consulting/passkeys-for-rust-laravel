@@ -37,20 +37,37 @@ pub struct RemoteUser {
 impl HasPasskeys for RemoteUser {}
 impl SoftDeletable for RemoteUser {}
 
+/// MySQL commits the test's transaction (and drops its savepoints) at the first DDL statement, and
+/// migrating the second connection inside it fails: there the test runs on a database of its own,
+/// without one.
 fn create() -> Application {
-    common::configure_using(PasskeysServiceProvider::new().owner::<RemoteUser>(), &[]).create()
+    let provider = PasskeysServiceProvider::new().owner::<RemoteUser>();
+    let url = std::env::var("DATABASE_URL").unwrap_or_default();
+    if !url.starts_with("mysql") {
+        return common::configure_using(provider, &[]).create();
+    }
+    let (base, database) = url.rsplit_once('/').unwrap_or((url.as_str(), "testing"));
+    let url = format!("{base}/{database}_passkeys_connections");
+    common::configure_without_refresh(provider, &[("DATABASE_URL", url.as_str())]).create()
 }
 
-/// A second database with every table: in memory on SQLite, a database of its own on PostgreSQL.
+/// A second database with every table: in memory on SQLite, a database of its own on PostgreSQL and
+/// MySQL.
 async fn secondary(app: &Application) -> laravel::Result<()> {
+    if std::env::var("DATABASE_URL").is_ok_and(|url| url.starts_with("mysql")) {
+        app.command("migrate:fresh --force").await.assert_successful();
+    }
     let url = match std::env::var("DATABASE_URL") {
         Ok(base) if !common::on_sqlite()? => {
             // Outside the test's transaction: CREATE DATABASE can't run inside one.
             let admin = laravel::db::manager().connect(ConnectionConfig::new(base.clone()))?;
-            admin
-                .query("drop database if exists passkeys_secondary with (force)")
-                .statement()
-                .await?;
+            // PostgreSQL ends other sessions on it first; MySQL has no `with (force)`.
+            let drop = if base.starts_with("mysql") {
+                "drop database if exists passkeys_secondary"
+            } else {
+                "drop database if exists passkeys_secondary with (force)"
+            };
+            admin.query(drop).statement().await?;
             admin.query("create database passkeys_secondary").statement().await?;
             let (server, _) = base.rsplit_once('/').expect("a database URL");
             format!("{server}/passkeys_secondary")

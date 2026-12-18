@@ -91,6 +91,11 @@ pub fn configure_with(envs: &[(&str, &str)]) -> ApplicationBuilder {
 }
 
 pub fn configure_using(provider: PasskeysServiceProvider, envs: &[(&str, &str)]) -> ApplicationBuilder {
+    configure_without_refresh(provider, envs).refresh_database()
+}
+
+/// The test application without the per-test transaction (a test that runs DDL on MySQL).
+pub fn configure_without_refresh(provider: PasskeysServiceProvider, envs: &[(&str, &str)]) -> ApplicationBuilder {
     let mut all = database_env();
     all.extend(
         BASE_ENV
@@ -101,7 +106,6 @@ pub fn configure_using(provider: PasskeysServiceProvider, envs: &[(&str, &str)])
     testing_for_rust_laravel::app::configure(DIR, provider)
         .with_envs(all)
         .with_migrations(fixture_migrations())
-        .refresh_database()
 }
 
 pub fn configure() -> ApplicationBuilder {
